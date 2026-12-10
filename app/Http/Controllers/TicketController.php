@@ -67,6 +67,41 @@ class TicketController extends Controller
         return view('tickets.show', compact('ticket'));
     }
 
+    public function edit(Ticket $ticket)
+    {
+        $categories = Category::orderBy('name')->get();
+        $priorities = ['low', 'medium', 'high'];
+        $statuses = ['open', 'in_progress', 'closed'];
+
+        return view('tickets.edit', compact('ticket', 'categories', 'priorities', 'statuses'));
+    }
+
+    public function update(Request $request, Ticket $ticket)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'priority' => ['required', 'string', 'in:low,medium,high'],
+            'status' => ['required', 'string', 'in:open,in_progress,closed'],
+            'description' => ['required', 'string'],
+        ]);
+
+        $ticket->update($validated);
+
+        return redirect()
+            ->route('tickets.show', $ticket)
+            ->with('success', 'Tiket berhasil diperbarui.');
+    }
+
+    public function destroy(Ticket $ticket)
+    {
+        $ticket->delete();
+
+        return redirect()
+            ->route('tickets.index')
+            ->with('success', 'Tiket berhasil dihapus.');
+    }
+
     public function profil()
     {
         $pelapor = [

@@ -11,5 +11,15 @@
 
   <p style="white-space: pre-wrap">{{ $ticket->description }}</p>
 
-  <a href="{{ route('tickets.index') }}">Kembali</a>
+  <div>
+    <a href="{{ route('tickets.edit', $ticket) }}">Edit</a>
+
+    <form method="post" action="{{ route('tickets.destroy', $ticket) }}" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus tiket ini?');">
+      @csrf
+      @method('DELETE')
+      <button type="submit">Hapus</button>
+    </form>
+  </div>
+
+  <p><a href="{{ route('tickets.index') }}">Kembali</a></p>
 @endsection
