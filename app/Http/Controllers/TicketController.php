@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class TicketController extends Controller
@@ -23,6 +24,40 @@ class TicketController extends Controller
             ->withQueryString();
 
         return view('tickets.index', compact('tickets', 'categories', 'q', 'categoryId'));
+    }
+
+    public function create()
+    {
+        $categories = Category::orderBy('name')->get();
+        $priorities = ['low', 'medium', 'high'];
+
+        return view('tickets.create', compact('categories', 'priorities'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'priority' => ['required', 'string', 'in:low,medium,high'],
+            'description' => ['required', 'string'],
+        ]);
+
+        $owner = User::where('email', 'alya@example.test')->first()
+            ?? User::orderBy('id')->firstOrFail();
+
+        $ticket = Ticket::create([
+            'user_id' => $owner->id,
+            'category_id' => $validated['category_id'],
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'priority' => $validated['priority'],
+            'status' => 'open',
+        ]);
+
+        return redirect()
+            ->route('tickets.show', $ticket)
+            ->with('success', 'Tiket baru berhasil dibuat.');
     }
 
     public function show(Ticket $ticket)

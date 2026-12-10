@@ -3,6 +3,8 @@
 @section('content')
   <h1>Daftar tiket</h1>
 
+  <p><a href="{{ route('tickets.create') }}">Buat tiket baru</a></p>
+
   <form method="get" action="{{ route('tickets.index') }}">
     <label>Cari judul
       <input name="q" value="{{ $q }}" maxlength="120">
