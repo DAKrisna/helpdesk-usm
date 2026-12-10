@@ -66,7 +66,7 @@ class TicketController extends Controller
 
     public function edit(Request $request, Ticket $ticket)
     {
-        abort_unless($ticket->user_id === $request->user()->id, 403, "Anda tidak berhak mengedit tiket ini.");
+        abort_unless((int) $request->user()->id === (int) $ticket->user_id, 403, "Anda tidak berhak mengedit tiket ini.");
 
         $categories = Category::orderBy("name")->get();
         $priorities = ["low", "medium", "high"];
@@ -77,7 +77,7 @@ class TicketController extends Controller
 
     public function update(Request $request, Ticket $ticket)
     {
-        abort_unless($ticket->user_id === $request->user()->id, 403, "Anda tidak berhak memperbarui tiket ini.");
+        abort_unless((int) $request->user()->id === (int) $ticket->user_id, 403, "Anda tidak berhak memperbarui tiket ini.");
 
         $validated = $request->validate([
             "title" => ["required", "string", "max:120"],
@@ -96,7 +96,7 @@ class TicketController extends Controller
 
     public function destroy(Request $request, Ticket $ticket)
     {
-        abort_unless($ticket->user_id === $request->user()->id, 403, "Anda tidak berhak menghapus tiket ini.");
+        abort_unless((int) $request->user()->id === (int) $ticket->user_id, 403, "Anda tidak berhak menghapus tiket ini.");
 
         $ticket->delete();
 

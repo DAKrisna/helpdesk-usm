@@ -12,15 +12,19 @@
 
   <p style="white-space: pre-wrap">{{ $ticket->description }}</p>
 
-  @if(auth()->check() && auth()->id() === $ticket->user_id)
+  @if(auth()->check() && (auth()->user()->can('update', $ticket) || auth()->user()->can('delete', $ticket)))
     <div>
-      <a href="{{ route('tickets.edit', $ticket) }}">Edit</a>
+      @can('update', $ticket)
+        <a href="{{ route('tickets.edit', $ticket) }}">Edit</a>
+      @endcan
 
-      <form method="post" action="{{ route('tickets.destroy', $ticket) }}" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus tiket ini?');">
-        @csrf
-        @method('DELETE')
-        <button type="submit">Hapus</button>
-      </form>
+      @can('delete', $ticket)
+        <form method="post" action="{{ route('tickets.destroy', $ticket) }}" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus tiket ini?');">
+          @csrf
+          @method('DELETE')
+          <button type="submit">Hapus</button>
+        </form>
+      @endcan
     </div>
   @endif
 
