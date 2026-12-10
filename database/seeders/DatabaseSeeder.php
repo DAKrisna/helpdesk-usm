@@ -2,24 +2,48 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
+use App\Models\Ticket;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $alya = User::updateOrCreate(
+            ['email' => 'alya@example.test'],
+            ['name' => 'Alya Demo', 'password' => Hash::make('Latihan-123!')]
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $bima = User::updateOrCreate(
+            ['email' => 'bima@example.test'],
+            ['name' => 'Bima Demo', 'password' => Hash::make('Latihan-123!')]
+        );
+
+        foreach (['Jaringan', 'Perangkat', 'Akun'] as $name) {
+            Category::firstOrCreate(['name' => $name]);
+        }
+
+        $categories = Category::orderBy('id')->get();
+        $priorities = ['low', 'medium', 'high'];
+
+        for ($i = 1; $i <= 12; $i++) {
+            $owner = $i <= 6 ? $alya : $bima;
+
+            Ticket::updateOrCreate(
+                [
+                    'title' => 'Gangguan fasilitas TI nomor ' . $i,
+                    'user_id' => $owner->id,
+                ],
+                [
+                    'category_id' => $categories[($i - 1) % 3]->id,
+                    'description' => 'Simulasi gangguan untuk praktikum framework.',
+                    'priority' => $priorities[($i - 1) % 3],
+                    'status' => 'open',
+                ]
+            );
+        }
     }
 }
