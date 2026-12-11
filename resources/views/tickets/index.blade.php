@@ -21,6 +21,15 @@
       </select>
     </label>
 
+    <label>Status
+      <select name="status">
+        <option value="">Semua status</option>
+        @foreach(($statuses ?? ['open', 'in_progress', 'closed']) as $st)
+          <option value="{{ $st }}" @selected(($status ?? '') === $st)>{{ $st }}</option>
+        @endforeach
+      </select>
+    </label>
+
     <button>Cari</button>
   </form>
 

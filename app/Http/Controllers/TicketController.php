@@ -13,17 +13,20 @@ class TicketController extends Controller
     {
         $q = trim((string) $request->query("q", ""));
         $categoryId = $request->query("category_id");
+        $status = trim((string) $request->query("status", ""));
 
         $categories = Category::orderBy("name")->get();
+        $statuses = ["open", "in_progress", "closed"];
 
         $tickets = Ticket::with(["category", "user"])
             ->when($q !== "", fn ($query) => $query->where("title", "like", "%" . $q . "%"))
             ->when(!empty($categoryId), fn ($query) => $query->where("category_id", $categoryId))
+            ->when($status !== "", fn ($query) => $query->where("status", $status))
             ->latest()
             ->paginate(5)
             ->withQueryString();
 
-        return view("tickets.index", compact("tickets", "categories", "q", "categoryId"));
+        return view("tickets.index", compact("tickets", "categories", "statuses", "q", "categoryId", "status"));
     }
 
     public function create()
