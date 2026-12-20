@@ -11,6 +11,7 @@ class Ticket extends Model
         'category_id',
         'title',
         'description',
+        'attachment_path',
         'priority',
         'status',
     ];
@@ -23,5 +24,15 @@ class Ticket extends Model
     public function category()
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(TicketComment::class);
+    }
+
+    public function statusLogs()
+    {
+        return $this->hasMany(TicketStatusLog::class);
     }
 }
